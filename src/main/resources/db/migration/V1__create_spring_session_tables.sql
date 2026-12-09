@@ -1,3 +1,9 @@
+-- V1__create_spring_session_tables: Spring Session tables + UUID extension
+-- Add UUID extension for uuid_generate_v7() support
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Spring Session tables (unchanged)
 CREATE TABLE SPRING_SESSION (
     PRIMARY_ID CHAR(36) NOT NULL,
     SESSION_ID CHAR(36) NOT NULL,
