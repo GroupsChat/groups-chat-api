@@ -1,0 +1,326 @@
+lockfile_version: '4'
+apm_version: 0.40.1
+manifest_targets: []
+dependencies:
+- repo_url: natsu1211/deepwiki-skill
+  name: deepwiki-skill
+  host: github.com
+  resolved_commit: 887304e68ff3711a964bcb4b3f33e47ad53c4405
+  version: 1.0.4
+  package_type: apm_package
+  deployed_files:
+  - .claude/agents/workflow-runner.md
+  - .claude/commands/gen-wiki.md
+  - .claude/skills/wiki
+  - .claude/skills/wiki/LICENSE
+  - .claude/skills/wiki/SKILL.md
+  - .claude/skills/wiki/references/doc_update_policy.md
+  - .claude/skills/wiki/references/evidence_citation_policy.md
+  - .claude/skills/wiki/references/mermaid_policy.md
+  - .claude/skills/wiki/references/page_template.md
+  - .claude/skills/wiki/references/toc_schema.md
+  - .claude/skills/wiki/references/validation_policy.md
+  - .claude/skills/wiki/references/workflow/doc-summary.md
+  - .claude/skills/wiki/references/workflow/doc-write.md
+  - .claude/skills/wiki/references/workflow/incremental-sync.md
+  - .claude/skills/wiki/references/workflow/repo-scan.md
+  - .claude/skills/wiki/references/workflow/toc-design.md
+  - .claude/skills/wiki/references/workflow/validate-docs.md
+  - .claude/skills/wiki/scripts/collect_context.py
+  - .claude/skills/wiki/scripts/collect_git_diff.py
+  - .claude/skills/wiki/scripts/collect_sync_context.py
+  - .claude/skills/wiki/scripts/collect_update_context.py
+  - .claude/skills/wiki/scripts/generate_summary.py
+  - .claude/skills/wiki/scripts/get_section_update_diff.py
+  - .claude/skills/wiki/scripts/read_files.py
+  - .claude/skills/wiki/scripts/requirements.txt
+  - .claude/skills/wiki/scripts/validate_docs_structure.py
+  - .claude/skills/wiki/scripts/validate_mermaid.py
+  - .claude/skills/wiki/templates/toc.yaml.template
+  deployed_file_hashes:
+    .claude/agents/workflow-runner.md: sha256:8e03fdf67c7abd40f2cf2ff707001f62285a12ad88d0ed313ea41f15bd77d826
+    .claude/commands/gen-wiki.md: sha256:48e3327793249aa959d6ed52a21e44222e30e9e6e8160d699e37f40a821b3486
+    .claude/skills/wiki/LICENSE: sha256:2c7fac61d94ca5f1409f702c4ccce94073fc00c4d99cf2723d116e0f97e26c49
+    .claude/skills/wiki/SKILL.md: sha256:75400f1fd94a97c06e12d1578a7f011b41c888e27f8ea1dae2aa0172c7014acb
+    .claude/skills/wiki/references/doc_update_policy.md: sha256:fd99f3c0ce5b331dc3d32d4b4006247da78a80055e80d70f74f040b63a8c9efc
+    .claude/skills/wiki/references/evidence_citation_policy.md: sha256:85ea35bed5b2c84f8147031f6af8261a8a243ae791efef2780f195a831415075
+    .claude/skills/wiki/references/mermaid_policy.md: sha256:c13b61275cdef8568eeb7551dffde7df69bc5555d9e2a74abe27de9423118291
+    .claude/skills/wiki/references/page_template.md: sha256:b614a93e8e2026a3926c08264f19b4b00ffcf42570a036baa964acb9e181fe48
+    .claude/skills/wiki/references/toc_schema.md: sha256:5fd2eb4f98390f2f5e51be039fafe16cfda7a4c4c0b99b3f255f7775ea828110
+    .claude/skills/wiki/references/validation_policy.md: sha256:312e5316893d40b01b4603ffce5d0d72eb743e90991666b8e20afcbd22dce1e4
+    .claude/skills/wiki/references/workflow/doc-summary.md: sha256:8d4ab53b439aa70e2cbb6688a2562071e9ccaf4cb8e5c9f79b846cc966769e2c
+    .claude/skills/wiki/references/workflow/doc-write.md: sha256:31201d21a41cf0680c83e21f1c6d0389184ea07d0e4bf5c208ef2c46c6e3da26
+    .claude/skills/wiki/references/workflow/incremental-sync.md: sha256:5d959cb2e4a119085aef26968ca7be866712e2489e0f94ae06ed5a1e6abc9531
+    .claude/skills/wiki/references/workflow/repo-scan.md: sha256:80ce7345236bc19f3ef77cdf9a5d62b4de2d9cdb3afedb97b51cc1eda008042f
+    .claude/skills/wiki/references/workflow/toc-design.md: sha256:ff1c70c3ff559af503a25f41430c18b974abe03c3721d963b97cfe18737c7e03
+    .claude/skills/wiki/references/workflow/validate-docs.md: sha256:27403c9341726e11440eadb2bdd60c66f7c4ece3ca96f15f2c6d4e14c167438a
+    .claude/skills/wiki/scripts/collect_context.py: sha256:9576a9717ba0025c19e81220747d8de87a2f03738d68416a602994efc9320fc2
+    .claude/skills/wiki/scripts/collect_git_diff.py: sha256:b476e6f1d922216be30553a0ba8434603a4ac8a646e081c2f61346559dc634da
+    .claude/skills/wiki/scripts/collect_sync_context.py: sha256:ac88c4f91f3e1330027dec1cc3b42078f316b8c821e0976849a9dec81916f8fe
+    .claude/skills/wiki/scripts/collect_update_context.py: sha256:a758b351d30bf46ca599bc97b877bde58f430e7b855efea6e52f0ca63215fd16
+    .claude/skills/wiki/scripts/generate_summary.py: sha256:e947250c25c5f991caf632a58df59bc3101a8ac783423fc9d360ea17b234dec6
+    .claude/skills/wiki/scripts/get_section_update_diff.py: sha256:7ee691e9578ffeeb14803b656300cca64dad77199ae6fb7dc6b799c90d2b7612
+    .claude/skills/wiki/scripts/read_files.py: sha256:fdac9383dab1f1a4026a177ab3037efdb28343aeb22421357b952180403373c3
+    .claude/skills/wiki/scripts/requirements.txt: sha256:1a2f27457b75b490928237569ed02bc1d0d7a2a589e900655a5d62267bc8a8dd
+    .claude/skills/wiki/scripts/validate_docs_structure.py: sha256:58b4c4f1cfbcb6ceabb56c3763b366e2ffe911aa0c334f1143ddc805a4e93741
+    .claude/skills/wiki/scripts/validate_mermaid.py: sha256:7114398a2034a510e6cbd00faa855017469917ee80c34ce1c0fac65138f55293
+    .claude/skills/wiki/templates/toc.yaml.template: sha256:9832548b8bd9e6a4bd2720edf1d744b0a6ded8c7050994a209cffb857eb5fbe0
+  content_hash: sha256:a304cf1fcbc18f69669756d8cf589e31abe01b03f36a52d39bc0d189c516029a
+  declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/wiki/LICENSE
+    source: LICENSE
+    hash: sha256:2c7fac61d94ca5f1409f702c4ccce94073fc00c4d99cf2723d116e0f97e26c49
+deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/agents/workflow-runner.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:8e03fdf67c7abd40f2cf2ff707001f62285a12ad88d0ed313ea41f15bd77d826
+- kind: project-relative
+  target: claude
+  value: .claude/commands/gen-wiki.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:48e3327793249aa959d6ed52a21e44222e30e9e6e8160d699e37f40a821b3486
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:2c7fac61d94ca5f1409f702c4ccce94073fc00c4d99cf2723d116e0f97e26c49
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:75400f1fd94a97c06e12d1578a7f011b41c888e27f8ea1dae2aa0172c7014acb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/doc_update_policy.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:fd99f3c0ce5b331dc3d32d4b4006247da78a80055e80d70f74f040b63a8c9efc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/evidence_citation_policy.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:85ea35bed5b2c84f8147031f6af8261a8a243ae791efef2780f195a831415075
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/mermaid_policy.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:c13b61275cdef8568eeb7551dffde7df69bc5555d9e2a74abe27de9423118291
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/page_template.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:b614a93e8e2026a3926c08264f19b4b00ffcf42570a036baa964acb9e181fe48
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/toc_schema.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:5fd2eb4f98390f2f5e51be039fafe16cfda7a4c4c0b99b3f255f7775ea828110
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/validation_policy.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:312e5316893d40b01b4603ffce5d0d72eb743e90991666b8e20afcbd22dce1e4
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/workflow/doc-summary.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:8d4ab53b439aa70e2cbb6688a2562071e9ccaf4cb8e5c9f79b846cc966769e2c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/workflow/doc-write.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:31201d21a41cf0680c83e21f1c6d0389184ea07d0e4bf5c208ef2c46c6e3da26
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/workflow/incremental-sync.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:5d959cb2e4a119085aef26968ca7be866712e2489e0f94ae06ed5a1e6abc9531
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/workflow/repo-scan.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:80ce7345236bc19f3ef77cdf9a5d62b4de2d9cdb3afedb97b51cc1eda008042f
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/workflow/toc-design.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:ff1c70c3ff559af503a25f41430c18b974abe03c3721d963b97cfe18737c7e03
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/references/workflow/validate-docs.md
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:27403c9341726e11440eadb2bdd60c66f7c4ece3ca96f15f2c6d4e14c167438a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/collect_context.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:9576a9717ba0025c19e81220747d8de87a2f03738d68416a602994efc9320fc2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/collect_git_diff.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:b476e6f1d922216be30553a0ba8434603a4ac8a646e081c2f61346559dc634da
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/collect_sync_context.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:ac88c4f91f3e1330027dec1cc3b42078f316b8c821e0976849a9dec81916f8fe
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/collect_update_context.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:a758b351d30bf46ca599bc97b877bde58f430e7b855efea6e52f0ca63215fd16
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/generate_summary.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:e947250c25c5f991caf632a58df59bc3101a8ac783423fc9d360ea17b234dec6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/get_section_update_diff.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:7ee691e9578ffeeb14803b656300cca64dad77199ae6fb7dc6b799c90d2b7612
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/read_files.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:fdac9383dab1f1a4026a177ab3037efdb28343aeb22421357b952180403373c3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/requirements.txt
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:1a2f27457b75b490928237569ed02bc1d0d7a2a589e900655a5d62267bc8a8dd
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/validate_docs_structure.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:58b4c4f1cfbcb6ceabb56c3763b366e2ffe911aa0c334f1143ddc805a4e93741
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/scripts/validate_mermaid.py
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:7114398a2034a510e6cbd00faa855017469917ee80c34ce1c0fac65138f55293
+- kind: project-relative
+  target: claude
+  value: .claude/skills/wiki/templates/toc.yaml.template
+  runtime: null
+  scope: project
+  owners:
+  - natsu1211/deepwiki-skill
+  active_owner: natsu1211/deepwiki-skill
+  content_hash: sha256:9832548b8bd9e6a4bd2720edf1d744b0a6ded8c7050994a209cffb857eb5fbe0
