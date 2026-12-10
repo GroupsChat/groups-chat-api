@@ -14,11 +14,20 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Persists public instance metadata and configuration used by registration and discovery.
+ *
+ * <p>The settings row shares its primary key with its owning instance. Its version is managed by
+ * JPA optimistic locking so concurrent administrative updates cannot silently overwrite one
+ * another; the modification timestamp is refreshed on each persistence lifecycle event.
+ */
 @Entity
 @Table(name = "instance_settings")
 @AttributeOverride(
@@ -42,8 +51,9 @@ public class InstanceSettingsEntity extends BaseEntity {
   @Column(name = "join_policy", nullable = false)
   private JoinPolicy joinPolicy;
 
-  @Column(name = "version", nullable = false, length = 20)
-  private String version;
+  @Version
+  @Column(name = "version", nullable = false)
+  private Long version;
 
   @OneToOne(fetch = FetchType.LAZY)
   @MapsId
@@ -53,9 +63,18 @@ public class InstanceSettingsEntity extends BaseEntity {
   @Column(name = "updated_at", nullable = false)
   private LocalDateTime updatedAt;
 
+  /**
+   * Initializes the version on insert and refreshes the update timestamp.
+   *
+   * <p>The version starts at one when it has not already been initialized. The timestamp is always
+   * set to the current UTC time before persistence.
+   */
   @PrePersist
   @PreUpdate
-  void updateTimestamp() {
-    updatedAt = LocalDateTime.now();
+  void beforeSave() {
+    if (version == null) {
+      version = 1L;
+    }
+    updatedAt = LocalDateTime.now(ZoneOffset.UTC);
   }
 }
