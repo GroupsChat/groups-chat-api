@@ -1,0 +1,292 @@
+project:
+  name: "groups-chat-api"
+  description: "Servidor self-hosted do Groups Chat, implementado como monólito modular Spring Boot com PostgreSQL. A base atual cobre bootstrap da instância, autenticação por token e sessões revogáveis, configurações e descoberta pública da instância."
+  repo_base_url: "https://github.com/GroupsChat/groups-chat-api/blob"
+  ref_commit_hash: "bc93f03fe39e81703dec1a7ebcb13e37848ded42"
+  updated_at: "2026-12-10"
+
+pages:
+  - id: groups-chat-api_01_visao-geral
+    title: "Visão geral"
+    filename: "01-visao-geral.md"
+    description: "Propósito, capacidades implementadas e mapa dos principais componentes do servidor."
+    source_files:
+      - "README.md"
+      - "src/main/java/com/groups/chat/groups_chat/GroupsChatApplication.java"
+      - "pom.xml"
+    sections:
+      - id: groups-chat-api_01_visao-geral_proposito-e-escopo
+        title: "Propósito e escopo atual"
+        description: "Distinguir a fundação implementada das funcionalidades de produto ainda não disponíveis."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+      - id: groups-chat-api_01_visao-geral_mapa-da-aplicacao
+        title: "Mapa da aplicação"
+        description: "Apresentar as camadas e domínios principais sem deduzir comportamento além do código."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["flowchart"]
+
+  - id: groups-chat-api_02_bootstrap
+    title: "Inicialização e bootstrap"
+    filename: "02-bootstrap.md"
+    description: "Inicialização do Spring Boot e provisionamento transacional da instância e da conta MASTER."
+    source_files:
+      - "src/main/java/com/groups/chat/groups_chat/GroupsChatApplication.java"
+      - "src/main/java/com/groups/chat/groups_chat/config/bootstrap/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/service/bootstrap/*.java"
+      - "src/test/java/com/groups/chat/groups_chat/service/bootstrap/*.java"
+    sections:
+      - id: groups-chat-api_02_bootstrap_caminho-de-inicializacao
+        title: "Caminho de inicialização"
+        description: "Explicar BootstrapRunner.run, BootstrapService.initialize e as verificações de estado persistido."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence", "flowchart"]
+      - id: groups-chat-api_02_bootstrap_entrada-e-validacao
+        title: "Entrada e validação"
+        description: "Documentar BootstrapEnvironment, BootstrapInput e BootstrapInputValidator, citando as variáveis confirmadas no código."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+      - id: groups-chat-api_02_bootstrap_provisionamento-e-estado
+        title: "Provisionamento e estado"
+        description: "Descrever criação da instância, configurações iniciais, usuário MASTER e transição de status com evidência das transações e persistência."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["state", "sequence"]
+
+  - id: groups-chat-api_03_instancia
+    title: "Descoberta e configurações da instância"
+    filename: "03-instancia.md"
+    description: "Endpoints públicos de descoberta e operações de leitura e atualização das configurações da instância."
+    source_files:
+      - "src/main/java/com/groups/chat/groups_chat/controller/instance/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/service/instance/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/dto/instance/*.java"
+    sections:
+      - id: groups-chat-api_03_instancia_descoberta-publica
+        title: "Descoberta pública"
+        description: "Cobrir GET /instance/info, composição da resposta e resolução da URL pública; não apresentar o endereço realtime anunciado como prova de um WebSocket implementado."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence"]
+      - id: groups-chat-api_03_instancia_leitura-e-atualizacao
+        title: "Leitura e atualização"
+        description: "Documentar GET e PATCH /instance/settings, autorização, validação do patch e controle de versão conforme os serviços e DTOs."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence"]
+      - id: groups-chat-api_03_instancia_contratos-e-politicas
+        title: "Contratos e políticas"
+        description: "Explicar os campos dos DTOs e valores de JoinPolicy efetivamente aceitos ou persistidos."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+
+  - id: groups-chat-api_04_api-autenticacao
+    title: "API de autenticação"
+    filename: "04-api-autenticacao.md"
+    description: "Rotas de cadastro, login, renovação de credenciais, perfil e gerenciamento de sessões."
+    source_files:
+      - "src/main/java/com/groups/chat/groups_chat/controller/auth/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/dto/auth/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/controller/advice/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/exception/*.java"
+    sections:
+      - id: groups-chat-api_04_api-autenticacao_cadastro-e-login
+        title: "Cadastro e login"
+        description: "Documentar POST /auth/register e POST /auth/login, validações, respostas e códigos/status confirmados nos controladores."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence"]
+      - id: groups-chat-api_04_api-autenticacao_tokens-e-encerramento
+        title: "Renovação e encerramento"
+        description: "Documentar POST /auth/refresh, POST /auth/logout e POST /auth/logout-all, incluindo as respostas de erro observáveis no código."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence", "state"]
+      - id: groups-chat-api_04_api-autenticacao_perfil-e-sessoes
+        title: "Perfil e sessões"
+        description: "Documentar GET /auth/me, GET /auth/sessions e DELETE /auth/sessions/{id}, escopo de autorização e campos expostos."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+      - id: groups-chat-api_04_api-autenticacao_erros-e-contratos
+        title: "Erros e contratos HTTP"
+        description: "Relacionar DTOs, ApiException e ApiExceptionHandler; diferenciar erros da cadeia Spring Security dos erros tratados pela aplicação."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+
+  - id: groups-chat-api_05_fluxos-autenticacao-seguranca
+    title: "Fluxos de autenticação e segurança"
+    filename: "05-autenticacao-seguranca.md"
+    description: "Serviços de identidade e sessão, tokens, limitação de tentativas e integração com Spring Security."
+    source_files:
+      - "src/main/java/com/groups/chat/groups_chat/service/auth/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/service/UsernameCanonicalizer.java"
+      - "src/main/java/com/groups/chat/groups_chat/security/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/config/SecurityConfiguration.java"
+      - "src/main/java/com/groups/chat/groups_chat/config/PasswordEncodingConfiguration.java"
+    sections:
+      - id: groups-chat-api_05_fluxos-autenticacao-seguranca_identidade-e-cadastro
+        title: "Identidade e cadastro"
+        description: "Descrever canonicalização de username, verificação de credenciais, hash de senha e política de cadastro somente conforme as implementações."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence"]
+      - id: groups-chat-api_05_fluxos-autenticacao-seguranca_sessoes-e-tokens
+        title: "Sessões e tokens"
+        description: "Explicar emissão, validação, rotação e revogação de tokens, histórico de refresh e seus resultados tipados."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence", "state"]
+      - id: groups-chat-api_05_fluxos-autenticacao-seguranca_requisicao-autenticada
+        title: "Requisição autenticada"
+        description: "Traçar TokenAuthenticationFilter, AuthenticatedUser e regras de autorização configuradas na cadeia HTTP stateless."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["sequence", "flowchart"]
+      - id: groups-chat-api_05_fluxos-autenticacao-seguranca_limitacao-de-tentativas
+        title: "Limitação de tentativas"
+        description: "Identificar escopo e limites implementados por LoginAttemptLimiter e limites específicos de operações, sem presumir coordenação entre processos."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+
+  - id: groups-chat-api_06_dados-e-persistencia
+    title: "Dados e persistência"
+    filename: "06-dados-persistencia.md"
+    description: "Entidades JPA, enums de domínio, interfaces de repositório e evolução do esquema PostgreSQL."
+    source_files:
+      - "src/main/java/com/groups/chat/groups_chat/model/**/*.java"
+      - "src/main/java/com/groups/chat/groups_chat/repository/*.java"
+      - "src/main/resources/db/migration/*.sql"
+    sections:
+      - id: groups-chat-api_06_dados-e-persistencia_modelo-de-dominio
+        title: "Modelo de domínio"
+        description: "Cobrir BaseEntity, entidades e enums, registrando relações, restrições e estados que existam no código e no esquema."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["class", "er", "state"]
+      - id: groups-chat-api_06_dados-e-persistencia_repositorios-e-consultas
+        title: "Repositórios e consultas"
+        description: "Mapear operações de persistência e consultas de bootstrap, usuário, instância e sessões às interfaces concretas."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+      - id: groups-chat-api_06_dados-e-persistencia_migracoes
+        title: "Migrações"
+        description: "Descrever V1 e V2 em ordem, incluindo chaves, índices e constraints; separar esquema SQL de comportamento da aplicação."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["er"]
+
+  - id: groups-chat-api_07_configuracao-e-execucao
+    title: "Configuração e execução"
+    filename: "07-configuracao-execucao.md"
+    description: "Configuração efetivamente presente, dependências locais e instruções para executar e construir a aplicação."
+    source_files:
+      - "src/main/resources/application.properties"
+      - "compose.yaml"
+      - "pom.xml"
+      - "README.md"
+    sections:
+      - id: groups-chat-api_07_configuracao-e-execucao_propriedades
+        title: "Propriedades e variáveis"
+        description: "Inventariar apenas propriedades e variáveis verificadas em arquivos de configuração ou código, indicando valores padrão quando explícitos."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+      - id: groups-chat-api_07_configuracao-e-execucao_dependencias-locais
+        title: "Dependências locais"
+        description: "Explicar PostgreSQL e Redis declarados no Compose sem atribuir ao Redis usos que não estejam implementados."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["flowchart"]
+      - id: groups-chat-api_07_configuracao-e-execucao_build-e-inicializacao
+        title: "Build e inicialização"
+        description: "Documentar versão de Java, Maven Wrapper, tarefas e requisitos de execução conforme pom.xml e README.md."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+
+  - id: groups-chat-api_08_testes-e-desenvolvimento
+    title: "Testes e desenvolvimento"
+    filename: "08-testes-desenvolvimento.md"
+    description: "Organização dos testes existentes, garantias cobertas e contratos de qualidade e contribuição."
+    source_files:
+      - "src/test/**/*.java"
+      - "pom.xml"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - ".github/workflows/*.yml"
+      - "docs/development/ci.md"
+    sections:
+      - id: groups-chat-api_08_testes-e-desenvolvimento_estrategia-e-cobertura
+        title: "Estratégia e cobertura atual"
+        description: "Inventariar testes encontrados e associar cada garantia ao teste correspondente; não extrapolar cobertura ausente."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+      - id: groups-chat-api_08_testes-e-desenvolvimento_comandos-de-qualidade
+        title: "Comandos de qualidade"
+        description: "Registrar comandos e etapas de CI validados nos arquivos de build e workflows."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["flowchart"]
+      - id: groups-chat-api_08_testes-e-desenvolvimento_contribuicao
+        title: "Contribuição"
+        description: "Resumir convenções de desenvolvimento a partir de CONTRIBUTING.md e dos contratos de CI presentes."
+        autogen: true
+        diagrams_needed: false
+        diagram_types: []
+
+  - id: groups-chat-api_09_arquitetura-e-componentes
+    title: "Arquitetura e catálogo de componentes"
+    filename: "09-arquitetura-componentes.md"
+    description: "Visão arquitetural, organização das camadas e inventário completo dos tipos e símbolos da aplicação."
+    source_files:
+      - "src/main/java/**/*.java"
+      - "src/main/resources/**/*.properties"
+      - "pom.xml"
+    sections:
+      - id: groups-chat-api_09_arquitetura-e-componentes_visao-arquitetural
+        title: "Visão arquitetural"
+        description: "Apresentar o monólito modular Spring Boot, ponto de entrada, integrações e limites entre componentes com diagrama arquitetural."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["flowchart"]
+      - id: groups-chat-api_09_arquitetura-e-componentes_pacotes-e-camadas
+        title: "Pacotes e camadas"
+        description: "Relacionar responsabilidades de controller, dto, service, repository, model, config, security e exception, apontando dependências internas e externas."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["flowchart", "class"]
+        source_files:
+          - "src/main/java/com/groups/chat/groups_chat/**/*.java"
+      - id: groups-chat-api_09_arquitetura-e-componentes_inventario-de-tipos
+        title: "Inventário de classes e tipos"
+        description: "Catalogar todas as classes, interfaces, records e enums da aplicação, inclusive tipos aninhados, preservando nomes originais e indicando arquivo e linhas."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["class"]
+        source_files:
+          - "src/main/java/com/groups/chat/groups_chat/**/*.java"
+      - id: groups-chat-api_09_arquitetura-e-componentes_assinaturas-e-relacionamentos
+        title: "Assinaturas e relacionamentos"
+        description: "Para cada componente, documentar atributos, métodos, parâmetros e retornos, dependências, herança/implementações e chamadores identificáveis no grafo e confirmados no código."
+        autogen: true
+        diagrams_needed: true
+        diagram_types: ["class"]
+        source_files:
+          - "src/main/java/com/groups/chat/groups_chat/**/*.java"
+
+notes:
+  - "Redigir todas as páginas em português brasileiro e preservar nomes originais de classes, métodos, pacotes, rotas, propriedades e identificadores do domínio."
+  - "Toda afirmação técnica deve citar o caminho do arquivo-fonte e números de linha atuais; prefira evidências diretas do código e das migrações."
+  - "Use o GitNexus como índice estrutural: valide símbolos, relações, rotas e fluxos derivados no código-fonte. A análise estática e o route map não comprovam execução em produção nem disponibilidade runtime; não trate runtimeEvidence.confirmed=false como confirmação operacional."
+  - "Não descreva como implementados recursos ausentes do código. Em particular, diferencie URLs anunciadas de endpoints/transportes existentes e não infira tarefas agendadas, eventos ou processamento em background sem evidência."
+  - "O resultado da busca semântica do GitNexus estava indisponível por falha ao carregar FTS; não use essa ausência como evidência de ausência de funcionalidades."
