@@ -18,22 +18,21 @@ The project uses the Maven Wrapper, so a separate Maven installation is not requ
 
 ## Development
 
-The server bootstraps its first instance and `MASTER` account from environment variables.
-Provide them on the first run; after the instance reaches `READY`, changing or removing
-these variables does not reset the stored account or settings.
+The server bootstraps its first instance and `MASTER` account from `.env`. Create the file
+from the example and replace the bootstrap password before the first run:
 
 ```bash
-export BOOTSTRAP_MASTER_USERNAME=master
-export BOOTSTRAP_MASTER_PASSWORD='replace-with-a-long-unique-password'
-export BOOTSTRAP_INSTANCE_NAME='My Groups Chat'
+cp .env.example .env
 ./mvnw spring-boot:run
 ```
 
-Use a secret manager or equivalent protected configuration for deployments, and remove the
-bootstrap password after initialization. For deployments behind a reverse proxy, configure
-`GROUPS_CHAT_PUBLIC_API_URL` to the externally reachable API base URL so `/instance/info`
-can advertise the correct API and realtime endpoints. Forwarded headers must be accepted
-only from a trusted proxy.
+The `.env` file is loaded by Spring Boot and is ignored by Git. After the instance reaches
+`READY`, changing or removing the bootstrap variables does not reset the stored account or
+settings. Use a secret manager or equivalent protected configuration for deployments, and
+remove the bootstrap password after initialization. For deployments behind a reverse proxy,
+configure `GROUPS_CHAT_PUBLIC_API_URL` to the externally reachable API base URL so
+`/instance/info` can advertise the correct API and realtime endpoints. Forwarded headers
+must be accepted only from a trusted proxy.
 
 The current server foundation implements bootstrap, local username/password authentication,
 revocable sessions, instance settings and public instance discovery. The HTTP routes are:

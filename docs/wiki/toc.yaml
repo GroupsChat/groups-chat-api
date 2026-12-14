@@ -179,7 +179,7 @@ pages:
         diagram_types: []
       - id: groups-chat-api_06_dados-e-persistencia_migracoes
         title: "Migrações"
-        description: "Descrever V1 e V2 em ordem, incluindo chaves, índices e constraints; separar esquema SQL de comportamento da aplicação."
+        description: "Descrever V1, V2 e V3 em ordem, incluindo chaves, índices e constraints; distinguir as tabelas Spring Session das sessões de autenticação da aplicação."
         autogen: true
         diagrams_needed: true
         diagram_types: ["er"]

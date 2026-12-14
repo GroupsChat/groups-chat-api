@@ -193,6 +193,12 @@ As migrações Flyway evoluem o esquema em ordem: V1 cria a instância e suas co
 
 Por fim, V2 converte `instance_settings.version` de texto para `BIGINT`: valores que correspondem a dígitos são convertidos; outros recebem `1` ([V2__create_identity_and_session_storage.sql:77-82](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V2__create_identity_and_session_storage.sql#L77-L82)). Esse é o esquema SQL; ele não deve ser confundido com regras de serviço ou com associações JPA, que são limitadas às declaradas nas entidades.
 
+### V3 — tabelas de sessão JDBC do Spring
+
+V3 cria `SPRING_SESSION`, com `PRIMARY_ID` como chave primária e `SESSION_ID` como identificador de sessão, além de índices para `SESSION_ID` (único), `EXPIRY_TIME` e `PRINCIPAL_NAME` ([V3__create_spring_session_tables.sql:1-14](../../src/main/resources/db/migration/V3__create_spring_session_tables.sql#L1-L14)). Também cria `SPRING_SESSION_ATTRIBUTES`, cuja chave primária é composta por `(SESSION_PRIMARY_ID, ATTRIBUTE_NAME)`; sua FK `SPRING_SESSION_ATTRIBUTES_FK` aponta para `SPRING_SESSION(PRIMARY_ID)` e usa `ON DELETE CASCADE` ([V3__create_spring_session_tables.sql:16-23](../../src/main/resources/db/migration/V3__create_spring_session_tables.sql#L16-L23)).
+
+Essas duas tabelas de sessão JDBC são distintas de `auth_sessions`, o armazenamento de sessões da aplicação criado em V2: `auth_sessions` possui `user_id`, hashes de tokens de acesso e refresh e índice por usuário, enquanto V3 declara as tabelas `SPRING_SESSION` e `SPRING_SESSION_ATTRIBUTES` ([V2__create_identity_and_session_storage.sql:47-63](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V2__create_identity_and_session_storage.sql#L47-L63), [V3__create_spring_session_tables.sql:1-23](../../src/main/resources/db/migration/V3__create_spring_session_tables.sql#L1-L23)).
+
 ```mermaid
 erDiagram
     INSTANCES {
@@ -243,17 +249,29 @@ erDiagram
     BOOTSTRAP_LOCK {
         SMALLINT lock_key PK
     }
+    SPRING_SESSION {
+        CHAR PRIMARY_ID PK
+        CHAR SESSION_ID UK
+        BIGINT EXPIRY_TIME
+        VARCHAR PRINCIPAL_NAME
+    }
+    SPRING_SESSION_ATTRIBUTES {
+        CHAR SESSION_PRIMARY_ID PK
+        VARCHAR ATTRIBUTE_NAME PK
+        BYTEA ATTRIBUTE_BYTES
+    }
     INSTANCES ||--o| INSTANCE_SETTINGS : "FK instance_id"
     INSTANCES ||--o{ USERS : "FK instance_id"
     USERS ||--o{ AUTH_SESSIONS : "FK user_id"
     AUTH_SESSIONS ||--o{ AUTH_REFRESH_HISTORY : "FK session_id"
     USERS ||--o{ INSTANCES : "FK composta owner"
+    SPRING_SESSION ||--o{ SPRING_SESSION_ATTRIBUTES : "FK SESSION_PRIMARY_ID"
 ```
 
 No diagrama, as relações de propriedade e de sessão representam as FKs e cascatas declaradas no SQL; a FK de proprietário é composta `(instances.id, owner_user_id) → (users.instance_id, id)`. `bootstrap_lock` não possui relação com as demais tabelas. As constraints e índices adicionais são: `instances_singleton_key_check`/unicidade de `singleton_key`, `bootstrap_lock_singleton`, checks dos enums de status/política/papel, unicidade de usuário canônico por instância, índice parcial para MASTER único e índices por usuário e sessão ([V1__create_instance_bootstrap.sql:5-20](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V1__create_instance_bootstrap.sql#L5-L20), [V2__create_identity_and_session_storage.sql:1-75](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V2__create_identity_and_session_storage.sql#L1-L75)).
 
 ---
-Sources: [V1__create_instance_bootstrap.sql:1-21](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V1__create_instance_bootstrap.sql#L1-L21), [V2__create_identity_and_session_storage.sql:1-82](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V2__create_identity_and_session_storage.sql#L1-L82)
+Sources: [V1__create_instance_bootstrap.sql:1-21](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V1__create_instance_bootstrap.sql#L1-L21), [V2__create_identity_and_session_storage.sql:1-82](https://github.com/GroupsChat/groups-chat-api/blob/bc93f03fe39e81703dec1a7ebcb13e37848ded42/src/main/resources/db/migration/V2__create_identity_and_session_storage.sql#L1-L82), [V3__create_spring_session_tables.sql:1-23](../../src/main/resources/db/migration/V3__create_spring_session_tables.sql#L1-L23)
 <!-- END:AUTOGEN groups-chat-api_06_dados-e-persistencia_migracoes -->
 
 ---
