@@ -1,0 +1,14 @@
+name: groups-chat-api
+version: 1.0.0
+description: APM project for groups-chat-api
+# Which agent platforms to deploy to (uncomment to pin):
+# targets:
+#   - copilot
+#   - claude
+
+dependencies:
+  apm:
+    - natsu1211/deepwiki-skill
+  mcp: []
+includes: auto
+scripts: {}

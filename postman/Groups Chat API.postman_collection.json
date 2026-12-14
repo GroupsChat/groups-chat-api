@@ -1,0 +1,390 @@
+{
+  "info": {
+    "_postman_id": "f2bead89-cbd8-4fa9-9b76-742e966b208e",
+    "name": "Groups Chat API",
+    "description": "Coleção das rotas HTTP atualmente implementadas pela Groups Chat API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Registrar usuário",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"novo-usuario\",\n  \"password\": \"senha-segura\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Cria uma conta MEMBER. Retorna 201 quando a conta é ativada imediatamente ou 202 quando aguarda aprovação."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.session) {",
+                  "    pm.collectionVariables.set('accessToken', data.session.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', data.session.refreshToken);",
+                  "    pm.collectionVariables.set('sessionId', data.session.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"novo-usuario\",\n  \"password\": \"senha-segura\",\n  \"deviceName\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Autentica e salva accessToken, refreshToken e sessionId nas variáveis da coleção."
+          },
+          "response": []
+        },
+        {
+          "name": "Renovar tokens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.session) {",
+                  "    pm.collectionVariables.set('accessToken', data.session.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', data.session.refreshToken);",
+                  "    pm.collectionVariables.set('sessionId', data.session.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Troca o refresh token de uso único por novas credenciais e atualiza as variáveis da coleção."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout da sessão atual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('accessToken', '');",
+                  "  pm.collectionVariables.set('refreshToken', '');",
+                  "  pm.collectionVariables.set('sessionId', '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Revoga a sessão associada ao access token atual."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout de todas as sessões",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('accessToken', '');",
+                  "  pm.collectionVariables.set('refreshToken', '');",
+                  "  pm.collectionVariables.set('sessionId', '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout-all"
+              ]
+            },
+            "description": "Revoga todas as sessões do usuário autenticado."
+          },
+          "response": []
+        },
+        {
+          "name": "Obter usuário atual",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar sessões",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revogar sessão por ID",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/auth/sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sessions",
+                "{{sessionId}}"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{sessionId}}"
+                }
+              ]
+            },
+            "description": "Revoga uma sessão pertencente ao usuário autenticado. Usa o sessionId salvo pelo login."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Instância",
+      "item": [
+        {
+          "name": "Obter informações públicas",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/instance/info",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instance",
+                "info"
+              ]
+            },
+            "description": "Retorna informações públicas da instância, compatibilidade de protocolo, endpoints e recursos."
+          },
+          "response": []
+        },
+        {
+          "name": "Obter configurações",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/instance/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instance",
+                "settings"
+              ]
+            },
+            "description": "Requer autenticação como MASTER."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar configurações",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"name\": \"Minha instância\",\n  \"description\": \"Descrição da instância\",\n  \"icon\": null,\n  \"joinPolicy\": \"APPROVAL_REQUIRED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/instance/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "instance",
+                "settings"
+              ]
+            },
+            "description": "Requer autenticação como MASTER. Use o version retornado por GET /instance/settings. joinPolicy aceita PUBLIC, APPROVAL_REQUIRED ou CLOSED."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
