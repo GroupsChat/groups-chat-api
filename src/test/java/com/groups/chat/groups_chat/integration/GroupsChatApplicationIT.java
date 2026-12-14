@@ -104,6 +104,19 @@ class GroupsChatApplicationIT {
     jdbcTemplate.update("DELETE FROM users WHERE username_canonical <> 'integration-master'");
   }
 
+  /** Verifies Flyway creates the tables required by Spring Session JDBC. */
+  @Test
+  void flywayCreatesSpringSessionTables() {
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT to_regclass('spring_session') IS NOT NULL", Boolean.class))
+        .isTrue();
+    assertThat(
+            jdbcTemplate.queryForObject(
+                "SELECT to_regclass('spring_session_attributes') IS NOT NULL", Boolean.class))
+        .isTrue();
+  }
+
   /**
    * Verifies bootstrap persists a ready instance, active MASTER owner and initial settings.
    *
