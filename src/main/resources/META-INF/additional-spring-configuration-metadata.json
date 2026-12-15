@@ -1,0 +1,22 @@
+{"properties": [
+  {
+    "name": "groups-chat.bootstrap.master-username",
+    "type": "java.lang.String",
+    "description": "Nome de usuário inicial da conta MASTER, utilizado apenas ao provisionar uma instância pela primeira vez. Deve conter de 3 a 32 caracteres ASCII: letras, números, ponto, hífen ou sublinhado. O valor persistido é convertido para minúsculas."
+  },
+  {
+    "name": "groups-chat.bootstrap.master-password",
+    "type": "java.lang.String",
+    "description": "Senha inicial da conta MASTER, utilizada apenas ao provisionar uma instância pela primeira vez. Deve conter de 15 a 1024 pontos de código Unicode. O valor é usado para gerar o hash da senha e não deve ser registrado em logs."
+  },
+  {
+    "name": "groups-chat.bootstrap.instance-name",
+    "type": "java.lang.String",
+    "description": "Nome público inicial da instância, utilizado apenas ao provisioná-la pela primeira vez. Não pode ser vazio ou conter somente espaços, exceder 100 pontos de código Unicode ou incluir caracteres de controle."
+  },
+  {
+    "name": "groups-chat.public-api-url",
+    "type": "java.lang.String",
+    "description": "URL base pública da API anunciada por /instance/info, especialmente quando a aplicação está atrás de um proxy reverso. Se estiver vazia, a URL é derivada da requisição recebida; quando preenchida, uma barra final é removida."
+  }
+]}
