@@ -14,12 +14,12 @@ import com.groups.chat.groups_chat.model.enums.InstanceStatus;
 import com.groups.chat.groups_chat.model.enums.JoinPolicy;
 import com.groups.chat.groups_chat.model.enums.UserRole;
 import com.groups.chat.groups_chat.model.enums.UserStatus;
+import com.groups.chat.groups_chat.model.valueobject.Username;
 import com.groups.chat.groups_chat.repository.AuthSessionRepository;
 import com.groups.chat.groups_chat.repository.InstanceRepository;
 import com.groups.chat.groups_chat.repository.InstanceSettingsRepository;
 import com.groups.chat.groups_chat.repository.UserRepository;
 import com.groups.chat.groups_chat.security.AuthenticatedUser;
-import com.groups.chat.groups_chat.service.UsernameCanonicalizer;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -45,7 +45,6 @@ public class AuthenticationService {
   private final AuthSessionRepository sessionRepository;
   private final PasswordEncoder passwordEncoder;
   private final DummyPasswordHash dummyPasswordHash;
-  private final UsernameCanonicalizer usernameCanonicalizer;
   private final SessionService sessionService;
   private final LoginAttemptLimiter loginAttemptLimiter;
 
@@ -61,7 +60,7 @@ public class AuthenticationService {
    * @param remoteAddress source address used by the registration attempt limiter
    * @return public profile and whether approval is still required
    * @throws ApiException when throttled, invalid, closed to registration or conflicting with an
-   *     existing canonical username
+   *     existing username
    */
   @Transactional
   public RegisterResult register(String username, String password, String remoteAddress) {
@@ -69,7 +68,7 @@ public class AuthenticationService {
       throw new ApiException(
           HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many registration attempts");
     }
-    String canonicalUsername = usernameCanonicalizer.canonicalize(username);
+    String validatedUsername = requireValidUsername(username);
     validatePassword(password);
     InstanceEntity instance = readyInstance();
     InstanceSettingsEntity settings =
@@ -78,11 +77,13 @@ public class AuthenticationService {
     if (settings.getJoinPolicy() == JoinPolicy.CLOSED) {
       throw new ApiException(HttpStatus.FORBIDDEN, "REGISTRATION_CLOSED", "Registration is closed");
     }
+    if (userRepository.existsByInstanceIdAndUsername(instance.getId(), validatedUsername)) {
+      throw new ApiException(HttpStatus.CONFLICT, "USERNAME_TAKEN", "Username is already taken");
+    }
 
     UserEntity user = new UserEntity();
     user.setInstanceId(instance.getId());
-    user.setUsername(username);
-    user.setUsernameCanonical(canonicalUsername);
+    user.setUsername(validatedUsername);
     user.setPasswordHash(passwordEncoder.encode(password));
     user.setRole(UserRole.MEMBER);
     user.setStatus(
@@ -113,12 +114,10 @@ public class AuthenticationService {
           HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "Too many login attempts");
     }
 
-    String canonicalUsername = usernameCanonicalizer.canonicalize(username);
+    String validatedUsername = requireValidUsername(username);
     UUID instanceId = readyInstance().getId();
     UserEntity user =
-        userRepository
-            .findByInstanceIdAndUsernameCanonical(instanceId, canonicalUsername)
-            .orElse(null);
+        userRepository.findByInstanceIdAndUsername(instanceId, validatedUsername).orElse(null);
     if (user == null) {
       passwordEncoder.matches(password, dummyPasswordHash.value());
       throw invalidCredentials();
@@ -235,6 +234,36 @@ public class AuthenticationService {
           HttpStatus.SERVICE_UNAVAILABLE, "INSTANCE_UNAVAILABLE", "The instance is not ready");
     }
     return instance;
+  }
+
+  /**
+   * Validates the submitted username through the shared {@link Username} value object.
+   *
+   * @param username submitted account name
+   * @return the original username spelling when it is valid
+   * @throws ApiException with {@code 400 VALIDATION_ERROR} when the input is malformed
+   */
+  private String requireValidUsername(String username) {
+    if (username == null) {
+      throw invalidUsername();
+    }
+    try {
+      return new Username(username).value();
+    } catch (IllegalArgumentException exception) {
+      throw invalidUsername();
+    }
+  }
+
+  /**
+   * Creates the public validation error for a malformed username.
+   *
+   * @return bad-request API exception with the stable {@code VALIDATION_ERROR} code
+   */
+  private ApiException invalidUsername() {
+    return new ApiException(
+        HttpStatus.BAD_REQUEST,
+        "VALIDATION_ERROR",
+        "Username must contain 3 to 32 ASCII letters or numbers");
   }
 
   /**

@@ -84,7 +84,6 @@ public class BootstrapService {
     UserEntity master = new UserEntity();
     master.setInstanceId(instance.getId());
     master.setUsername(input.masterUsername());
-    master.setUsernameCanonical(input.masterUsername());
     master.setPasswordHash(passwordEncoder.encode(input.masterPassword()));
     master.setRole(UserRole.MASTER);
     master.setStatus(UserStatus.ACTIVE);

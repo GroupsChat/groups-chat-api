@@ -126,14 +126,14 @@ pages:
     description: "Serviços de identidade e sessão, tokens, limitação de tentativas e integração com Spring Security."
     source_files:
       - "src/main/java/com/groups/chat/groups_chat/service/auth/*.java"
-      - "src/main/java/com/groups/chat/groups_chat/service/UsernameCanonicalizer.java"
+      - "src/main/java/com/groups/chat/groups_chat/model/valueobject/Username.java"
       - "src/main/java/com/groups/chat/groups_chat/security/*.java"
       - "src/main/java/com/groups/chat/groups_chat/config/SecurityConfiguration.java"
       - "src/main/java/com/groups/chat/groups_chat/config/PasswordEncodingConfiguration.java"
     sections:
       - id: groups-chat-api_05_fluxos-autenticacao-seguranca_identidade-e-cadastro
         title: "Identidade e cadastro"
-        description: "Descrever canonicalização de username, verificação de credenciais, hash de senha e política de cadastro somente conforme as implementações."
+        description: "Descrever validação case-sensitive de username, verificação de credenciais, hash de senha e política de cadastro somente conforme as implementações."
         autogen: true
         diagrams_needed: true
         diagram_types: ["sequence"]

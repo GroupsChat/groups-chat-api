@@ -20,9 +20,9 @@ import lombok.Setter;
 /**
  * Persists an account scoped to an instance, including its authentication and authorization state.
  *
- * <p>The display username is retained separately from its canonical lowercase lookup value, which
- * is unique within the instance. Passwords are stored only as encoded hashes; role and status
- * determine permissions and whether login is permitted.
+ * <p>The username is stored exactly as registered and is unique within the instance in a
+ * case-sensitive comparison. Passwords are stored only as encoded hashes; role and status determine
+ * permissions and whether login is permitted.
  */
 @Entity
 @Table(
@@ -30,7 +30,7 @@ import lombok.Setter;
     uniqueConstraints =
         @UniqueConstraint(
             name = "users_instance_username_unique",
-            columnNames = {"instance_id", "username_canonical"}))
+            columnNames = {"instance_id", "username"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -41,9 +41,6 @@ public class UserEntity extends BaseEntity {
 
   @Column(name = "username", nullable = false, length = 32)
   private String username;
-
-  @Column(name = "username_canonical", nullable = false, length = 32)
-  private String usernameCanonical;
 
   @Column(name = "password_hash", nullable = false)
   private String passwordHash;
