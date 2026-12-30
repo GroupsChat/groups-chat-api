@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Unit tests for the bootstrap input boundary.
  *
- * <p>The cases cover username syntax and canonicalization, password length and whitespace
+ * <p>The cases cover username syntax and original spelling, password length and whitespace
  * preservation, instance-name constraints, and redaction of the configured password from
  * diagnostics. These tests exercise validation without starting Spring or accessing persistence.
  */
@@ -18,7 +18,7 @@ class BootstrapInputValidatorTest {
   private final BootstrapInputValidator validator = new BootstrapInputValidator();
 
   /**
-   * Verifies valid input is preserved except for canonical username casing.
+   * Verifies valid input is preserved, including the original username spelling.
    *
    * <p>The test also confirms that the password is not trimmed and the instance name remains
    * unchanged.
@@ -26,11 +26,11 @@ class BootstrapInputValidatorTest {
   @Test
   void validatesAndCanonicalizesInput() {
     String password = "p".repeat(64);
-    BootstrapInput input = new BootstrapInput("User.Name-1_", password, "Groups Chat");
+    BootstrapInput input = new BootstrapInput("Thiago", password, "Groups Chat");
 
     BootstrapInput validated = validator.validate(input);
 
-    assertEquals("user.name-1_", validated.masterUsername());
+    assertEquals("Thiago", validated.masterUsername());
     assertEquals(password, validated.masterPassword());
     assertEquals("Groups Chat", validated.instanceName());
   }
@@ -38,15 +38,16 @@ class BootstrapInputValidatorTest {
   /**
    * Verifies the shortest and longest supported usernames are accepted.
    *
-   * <p>Both boundary values are supplied in uppercase to check canonicalization at the limits.
+   * <p>Both boundary values are supplied in uppercase to check that original spelling is preserved
+   * at the limits.
    */
   @Test
   void acceptsUsernameBoundaryLengths() {
     assertEquals(
-        "abc",
+        "ABC",
         validator.validate(new BootstrapInput("ABC", "p".repeat(15), "Instance")).masterUsername());
     assertEquals(
-        "a".repeat(32),
+        "A".repeat(32),
         validator
             .validate(new BootstrapInput("A".repeat(32), "p".repeat(15), "Instance"))
             .masterUsername());
@@ -55,11 +56,13 @@ class BootstrapInputValidatorTest {
   /**
    * Verifies usernames outside the accepted alphabet or length range are rejected.
    *
-   * <p>Cases include too few and too many characters, embedded whitespace and non-ASCII text.
+   * <p>Cases include too few and too many characters, punctuation previously allowed, embedded
+   * whitespace and non-ASCII text.
    */
   @Test
   void rejectsInvalidUsernames() {
-    for (String username : new String[] {"ab", "a".repeat(33), "user name", "éuser"}) {
+    for (String username :
+        new String[] {"ab", "a".repeat(33), "User.Name-1_", "user name", "éuser"}) {
       assertThrows(
           InvalidBootstrapInputException.class,
           () -> validator.validate(new BootstrapInput(username, "p".repeat(15), "Instance")));

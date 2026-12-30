@@ -210,11 +210,11 @@ O cadastro e o login usam **somente `username` e `password`**. Não existe campo
 
 **Regras de username [REFERÊNCIA V1]:**
 
-- Identificador normalizado de forma canônica e comparado sem diferenciar maiúsculas/minúsculas;
-- Comprimento de **3 a 32 caracteres**, ASCII, com letras, dígitos e `_`, `-`, `.`;
+- Identificador comparado de forma **case-sensitive**: `Thiago` e `thiago` são contas distintas;
+- Comprimento de **3 a 32 caracteres**, ASCII, apenas letras e dígitos (`^[A-Za-z0-9]{3,32}$`);
 - Unicidade protegida por restrição persistente, não apenas por uma consulta prévia;
-- Normalização aplicada igualmente no cadastro, login, bootstrap e procura;
-- Preserve `username` de apresentação caso seja útil, mas tenha uma chave canônica única.
+- A grafia original é preservada no cadastro, login, bootstrap e procura;
+- Não existe chave canônica em minúsculas; o próprio `username` é a chave única na instância.
 
 **Regras de senha [REFERÊNCIA V1]:** mínimo de 15 caracteres, aceitar senhas longas (ao menos 64 caracteres), não exigir combinações artificiais de classes, gerar hash robusto com salt exclusivo e parâmetros que possam ser atualizados. Senhas nunca são registradas em logs nem armazenadas em texto puro.
 
@@ -275,8 +275,7 @@ erDiagram
     USER {
         uuid id PK
         uuid instanceId FK
-        string username
-        string usernameCanonical UK
+        string username UK
         string passwordHash
         string role
         string status
@@ -527,12 +526,12 @@ flowchart TD
     E -- CLOSED --> E2[403 REGISTRATION_CLOSED]
     E -- PUBLIC --> F[Estado desejado ACTIVE]
     E -- APPROVAL_REQUIRED --> G[Estado desejado PENDING]
-    F --> H[Normalizar username]
+    F --> H[Validar username e preservar a grafia original]
     G --> H
     H --> I[Gerar hash seguro da senha]
     I --> J[Tentar inserir MEMBER com unicidade atômica]
     J --> K{Username já existe?}
-    K -- Sim --> E3[409 CONFLICT]
+    K -- Sim --> E3[409 USERNAME_TAKEN]
     K -- Não --> L[Persistir usuário]
     L --> M{Estado ACTIVE?}
     M -- Sim --> N[201 Created sem tokens]
@@ -580,9 +579,9 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[POST /auth/login] --> B[Validar payload e normalizar username]
+    A[POST /auth/login] --> B[Validar payload e username]
     B --> C[Aplicar rate limit e proteções de abuso]
-    C --> D[Buscar conta da instância por username canônico]
+    C --> D[Buscar conta da instância por username case-sensitive]
     D --> E[Verificar senha com hash seguro e tempo adequado]
     E --> F{Credenciais válidas?}
     F -- Não --> X[401 INVALID_CREDENTIALS]
@@ -1377,7 +1376,8 @@ flowchart TD
 | `RATE_LIMITED` | Limite de tentativas atingido | `429` |
 | `FORBIDDEN` | Sem papel ou permissão para ação | `403` |
 | `NOT_FOUND` | Recurso próprio não encontrado | `404` |
-| `CONFLICT` | Username ocupado/conflito de versão | `409` |
+| `USERNAME_TAKEN` | Username já registrado na instância | `409` |
+| `CONFLICT` | Conflito de versão ou violação persistente residual | `409` |
 | `VALIDATION_ERROR` | Payload inválido | `400` ou `422` |
 | `INCOMPATIBLE_PROTOCOL` | Cliente/servidor não compatível | Código/HTTP **[PENDENTE]** |
 
@@ -1418,7 +1418,7 @@ Ao implementar, padronizar de uma só vez:
 - [ ] Bootstrap só cria MASTER uma vez; tentativa concorrente não cria duplicatas.
 - [ ] Variáveis `BOOTSTRAP_*` não mudam senha/configuração após `READY`.
 - [ ] Senhas possuem hash adaptativo, salt e política de atualização de parâmetros.
-- [ ] `usernameCanonical` é único na instância e checado transacionalmente.
+- [ ] `username` é único na instância de forma case-sensitive e checado transacionalmente.
 - [ ] Access/refresh tokens são opacos, imprevisíveis e não ficam nos logs.
 - [ ] Refresh é rotativo, uso único e protegido contra corrida/replay.
 - [ ] Sessões revogadas não permitem novos HTTP/WS autorizados.
@@ -1463,7 +1463,7 @@ Pontos que exigem garantias transacionais ou equivalentes: criar MASTER; impor u
 
 ### 13.2 Identidade e sessões
 
-1. `marina` e `Marina` conflitam no cadastro da mesma instância; podem existir em instâncias distintas.
+1. `marina` e `Marina` são usuários distintos na mesma instância; o mesmo `username` pode existir em instâncias distintas.
 2. Cadastro `PUBLIC` gera `MEMBER ACTIVE`, sem sessão implícita.
 3. Cadastro `APPROVAL_REQUIRED` gera `MEMBER PENDING`, sem acesso autenticado.
 4. Cadastro `CLOSED` é recusado sem alterar usuários existentes.

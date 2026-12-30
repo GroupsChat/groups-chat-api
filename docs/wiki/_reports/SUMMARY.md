@@ -41,7 +41,7 @@ Commit: `bc93f03fe39e81703dec1a7ebcb13e37848ded42`
 - `src/main/java/com/groups/chat/groups_chat/GroupsChatApplication.java` - cited in 01-visao-geral.md, 02-bootstrap.md, 09-arquitetura-componentes.md
 - `src/main/java/com/groups/chat/groups_chat/config/PasswordEncodingConfiguration.java` - cited in 05-autenticacao-seguranca.md, 09-arquitetura-componentes.md
 - `src/main/java/com/groups/chat/groups_chat/config/SecurityConfiguration.java` - cited in 04-api-autenticacao.md, 05-autenticacao-seguranca.md, 09-arquitetura-componentes.md
-- `src/main/java/com/groups/chat/groups_chat/service/UsernameCanonicalizer.java` - cited in 05-autenticacao-seguranca.md, 09-arquitetura-componentes.md
+- `src/main/java/com/groups/chat/groups_chat/model/valueobject/Username.java` - cited in 05-autenticacao-seguranca.md, 09-arquitetura-componentes.md
 - `src/main/resources/application.properties` - cited in 02-bootstrap.md, 07-configuracao-execucao.md, 09-arquitetura-componentes.md
 
 ## Issues

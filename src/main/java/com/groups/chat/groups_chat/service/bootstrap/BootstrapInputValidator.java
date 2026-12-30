@@ -1,33 +1,31 @@
 package com.groups.chat.groups_chat.service.bootstrap;
 
 import com.groups.chat.groups_chat.config.bootstrap.BootstrapInput;
-import java.util.Locale;
-import java.util.regex.Pattern;
+import com.groups.chat.groups_chat.model.valueobject.Username;
 import org.springframework.stereotype.Component;
 
 /**
  * Validates the operator-supplied values required for first-run provisioning.
  *
- * <p>Validation enforces the supported ASCII MASTER username, password length limits and
- * display-name constraints. The returned input lowercases the username with a locale-independent
- * rule while preserving the password and instance name exactly as supplied.
+ * <p>Validation enforces the supported MASTER username, password length limits and display-name
+ * constraints. The returned input preserves the original username spelling, password and instance
+ * name exactly as supplied.
  */
 @Component
 public class BootstrapInputValidator {
-  private static final Pattern MASTER_USERNAME_PATTERN = Pattern.compile("[A-Za-z0-9_.-]{3,32}");
   private static final int MIN_MASTER_PASSWORD_LENGTH = 15;
   private static final int MAX_MASTER_PASSWORD_LENGTH = 1024;
   private static final int MAX_INSTANCE_NAME_LENGTH = 100;
 
   /**
-   * Validates and canonicalizes values before bootstrap performs persistence.
+   * Validates values before bootstrap performs persistence.
    *
    * <p>Password length is counted in Unicode code points, and the original secret is retained
-   * unchanged for password encoding. The username is normalized to lowercase using {@link
-   * Locale#ROOT}.
+   * unchanged for password encoding. The username is accepted only when it satisfies {@link
+   * Username} and is returned with its original spelling.
    *
    * @param input operator-provided bootstrap values
-   * @return validated values with a canonical MASTER username
+   * @return validated values with the original MASTER username spelling
    * @throws InvalidBootstrapInputException when any required value violates its constraints
    */
   public BootstrapInput validate(BootstrapInput input) {
@@ -35,11 +33,7 @@ public class BootstrapInputValidator {
       throw new InvalidBootstrapInputException("Bootstrap input cannot be null");
     }
 
-    if (input.masterUsername() == null
-        || !MASTER_USERNAME_PATTERN.matcher(input.masterUsername()).matches()) {
-      throw new InvalidBootstrapInputException(
-          "Master username must contain 3 to 32 ASCII letters, numbers, '_', '-' or '.'");
-    }
+    String masterUsername = requireValidMasterUsername(input.masterUsername());
 
     if (input.masterPassword() == null) {
       throw new InvalidBootstrapInputException("Master password cannot be null");
@@ -63,9 +57,26 @@ public class BootstrapInputValidator {
       throw new InvalidBootstrapInputException("Instance name cannot contain control characters");
     }
 
-    return new BootstrapInput(
-        input.masterUsername().toLowerCase(Locale.ROOT),
-        input.masterPassword(),
-        input.instanceName());
+    return new BootstrapInput(masterUsername, input.masterPassword(), input.instanceName());
+  }
+
+  /**
+   * Validates the MASTER username through the shared {@link Username} value object.
+   *
+   * @param masterUsername operator-provided MASTER username
+   * @return the original username spelling when it is valid
+   * @throws InvalidBootstrapInputException when the username is missing or malformed
+   */
+  private String requireValidMasterUsername(String masterUsername) {
+    if (masterUsername == null) {
+      throw new InvalidBootstrapInputException(
+          "Master username must contain 3 to 32 ASCII letters or numbers");
+    }
+    try {
+      return new Username(masterUsername).value();
+    } catch (IllegalArgumentException exception) {
+      throw new InvalidBootstrapInputException(
+          "Master username must contain 3 to 32 ASCII letters or numbers");
+    }
   }
 }

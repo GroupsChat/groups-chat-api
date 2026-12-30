@@ -60,7 +60,7 @@ class GroupsChatApplicationIT {
   private static final AtomicReference<BootstrapInput> BOOTSTRAP_INPUT =
       new AtomicReference<>(
           new BootstrapInput(
-              "integration-master", "integration-test-password", "Integration Test Instance"));
+              "IntegrationMaster", "integration-test-password", "Integration Test Instance"));
 
   @Container
   static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18-alpine");
@@ -95,13 +95,13 @@ class GroupsChatApplicationIT {
   void resetTestData() {
     BOOTSTRAP_INPUT.set(
         new BootstrapInput(
-            "integration-master", "integration-test-password", "Integration Test Instance"));
+            "IntegrationMaster", "integration-test-password", "Integration Test Instance"));
     jdbcTemplate.update(
         "UPDATE instance_settings SET name = ?, description = '', icon = NULL, "
             + "join_policy = 'APPROVAL_REQUIRED', version = 1",
         "Integration Test Instance");
     jdbcTemplate.update("DELETE FROM auth_sessions");
-    jdbcTemplate.update("DELETE FROM users WHERE username_canonical <> 'integration-master'");
+    jdbcTemplate.update("DELETE FROM users WHERE username <> 'IntegrationMaster'");
   }
 
   /** Verifies Flyway creates the tables required by Spring Session JDBC. */
@@ -132,6 +132,7 @@ class GroupsChatApplicationIT {
 
     assertThat(instance.getStatus()).isEqualTo(InstanceStatus.READY);
     assertThat(master.getRole()).isEqualTo(UserRole.MASTER);
+    assertThat(master.getUsername()).isEqualTo("IntegrationMaster");
     assertThat(master.getId()).isEqualTo(instance.getOwnerUserId());
     assertThat(passwordEncoder.matches("integration-test-password", master.getPasswordHash()))
         .isTrue();
@@ -184,11 +185,12 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"Pending.User","password":"long-enough-password"}
+                    {"username":"PendingUser","password":"long-enough-password"}
                     """))
         .andExpect(status().isAccepted())
         .andExpect(jsonPath("$.user.role").value("MEMBER"))
         .andExpect(jsonPath("$.user.status").value("PENDING"))
+        .andExpect(jsonPath("$.user.username").value("PendingUser"))
         .andExpect(jsonPath("$.session").doesNotExist());
 
     mockMvc
@@ -197,7 +199,7 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"pending.user","password":"long-enough-password"}
+                    {"username":"PendingUser","password":"long-enough-password"}
                     """))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("ACCOUNT_PENDING_APPROVAL"));
@@ -222,7 +224,7 @@ class GroupsChatApplicationIT {
                   .contentType("application/json")
                   .content(
                       """
-                      {"username":"missing-user","password":"long-enough-password"}
+                      {"username":"missinguser","password":"long-enough-password"}
                       """))
           .andExpect(status().isUnauthorized());
     }
@@ -237,7 +239,7 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"missing-user","password":"long-enough-password"}
+                    {"username":"missinguser","password":"long-enough-password"}
                     """))
         .andExpect(status().isTooManyRequests())
         .andExpect(jsonPath("$.code").value("RATE_LIMITED"));
@@ -256,7 +258,7 @@ class GroupsChatApplicationIT {
         .andExpect(status().isUnauthorized())
         .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
 
-    String accessToken = login("integration-master", "integration-test-password");
+    String accessToken = login("IntegrationMaster", "integration-test-password");
     mockMvc
         .perform(get("/instance/settings").header("Authorization", "Bearer " + accessToken))
         .andExpect(status().isOk())
@@ -315,7 +317,7 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"closed-registration","password":"long-enough-password"}
+                    {"username":"closedregistration","password":"long-enough-password"}
                     """))
         .andExpect(status().isForbidden())
         .andExpect(jsonPath("$.code").value("REGISTRATION_CLOSED"));
@@ -336,7 +338,7 @@ class GroupsChatApplicationIT {
                     .contentType("application/json")
                     .content(
                         """
-                        {"username":"integration-master","password":"integration-test-password"}
+                        {"username":"IntegrationMaster","password":"integration-test-password"}
                         """))
             .andExpect(status().isOk())
             .andReturn();
@@ -382,7 +384,7 @@ class GroupsChatApplicationIT {
                     .contentType("application/json")
                     .content(
                         """
-                        {"username":"integration-master","password":"integration-test-password"}
+                        {"username":"IntegrationMaster","password":"integration-test-password"}
                         """))
             .andExpect(status().isOk())
             .andReturn();
@@ -427,7 +429,7 @@ class GroupsChatApplicationIT {
    */
   @Test
   void logoutAllRevokesOnlyTheAuthenticatedUsersSessions() throws Exception {
-    String masterToken = login("integration-master", "integration-test-password");
+    String masterToken = login("IntegrationMaster", "integration-test-password");
     mockMvc
         .perform(get("/auth/sessions").header("Authorization", "Bearer " + masterToken))
         .andExpect(status().isOk())
@@ -451,11 +453,11 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"active-member","password":"active-member-password-long"}
+                    {"username":"activemember","password":"active-member-password-long"}
                     """))
         .andExpect(status().isCreated());
-    String memberToken = login("active-member", "active-member-password-long");
-    String secondMasterToken = login("integration-master", "integration-test-password");
+    String memberToken = login("activemember", "active-member-password-long");
+    String secondMasterToken = login("IntegrationMaster", "integration-test-password");
 
     mockMvc
         .perform(post("/auth/logout-all").header("Authorization", "Bearer " + secondMasterToken))
@@ -471,12 +473,12 @@ class GroupsChatApplicationIT {
   /**
    * Verifies a MEMBER cannot read or modify MASTER-only instance settings.
    *
-   * <p>The scenario also exercises case-insensitive username uniqueness and confirms public
-   * registration does not implicitly create a session.
+   * <p>The scenario also exercises exact username uniqueness and confirms public registration does
+   * not implicitly create a session.
    */
   @Test
   void memberCannotReadOrUpdateAdministrativeSettings() throws Exception {
-    String masterToken = login("integration-master", "integration-test-password");
+    String masterToken = login("IntegrationMaster", "integration-test-password");
     mockMvc
         .perform(
             patch("/instance/settings")
@@ -494,7 +496,7 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"integration-member","password":"member-password-that-is-long"}
+                    {"username":"integrationmember","password":"member-password-that-is-long"}
                     """))
         .andExpect(status().isCreated())
         .andExpect(jsonPath("$.user.status").value("ACTIVE"))
@@ -506,12 +508,12 @@ class GroupsChatApplicationIT {
                 .contentType("application/json")
                 .content(
                     """
-                    {"username":"INTEGRATION-MEMBER","password":"another-long-password"}
+                    {"username":"integrationmember","password":"another-long-password"}
                     """))
         .andExpect(status().isConflict())
-        .andExpect(jsonPath("$.code").value("CONFLICT"));
+        .andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
 
-    String memberToken = login("integration-member", "member-password-that-is-long");
+    String memberToken = login("integrationmember", "member-password-that-is-long");
     mockMvc
         .perform(get("/instance/settings").header("Authorization", "Bearer " + memberToken))
         .andExpect(status().isForbidden());
@@ -525,6 +527,103 @@ class GroupsChatApplicationIT {
                     {"version":2,"name":"Unauthorized"}
                     """))
         .andExpect(status().isForbidden());
+  }
+
+  /**
+   * Verifies that usernames differing only by case are distinct accounts in the same instance.
+   *
+   * <p>Registering {@code Thiago} and then {@code thiago} must succeed independently, while a
+   * second registration of {@code Thiago} is rejected as a conflict.
+   */
+  @Test
+  void registrationTreatsUsernameCaseAsSignificant() throws Exception {
+    mockMvc
+        .perform(
+            post("/auth/register")
+                .with(request -> {
+                  request.setRemoteAddr("192.0.2.88");
+                  return request;
+                })
+                .contentType("application/json")
+                .content(
+                    """
+                    {"username":"Thiago","password":"long-enough-password"}
+                    """))
+        .andExpect(status().isAccepted())
+        .andExpect(jsonPath("$.user.username").value("Thiago"));
+
+    mockMvc
+        .perform(
+            post("/auth/register")
+                .with(request -> {
+                  request.setRemoteAddr("192.0.2.88");
+                  return request;
+                })
+                .contentType("application/json")
+                .content(
+                    """
+                    {"username":"thiago","password":"another-long-password"}
+                    """))
+        .andExpect(status().isAccepted())
+        .andExpect(jsonPath("$.user.username").value("thiago"));
+
+    mockMvc
+        .perform(
+            post("/auth/register")
+                .with(request -> {
+                  request.setRemoteAddr("192.0.2.88");
+                  return request;
+                })
+                .contentType("application/json")
+                .content(
+                    """
+                    {"username":"Thiago","password":"yet-another-long-password"}
+                    """))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.code").value("USERNAME_TAKEN"));
+  }
+
+  /**
+   * Verifies login requires the exact registered username spelling.
+   *
+   * <p>A valid password submitted with a different case must fail as invalid credentials rather
+   * than authenticating the similarly named account.
+   */
+  @Test
+  void loginRejectsUsernameWithDifferentCase() throws Exception {
+    mockMvc
+        .perform(
+            post("/auth/login")
+                .contentType("application/json")
+                .content(
+                    """
+                    {"username":"integrationmaster","password":"integration-test-password"}
+                    """))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
+  }
+
+  /**
+   * Verifies usernames containing characters outside the allowed alphabet are rejected.
+   *
+   * <p>The current API maps this validation failure to HTTP 400 with {@code VALIDATION_ERROR}.
+   */
+  @Test
+  void registrationRejectsUsernameWithInvalidCharacter() throws Exception {
+    mockMvc
+        .perform(
+            post("/auth/register")
+                .with(request -> {
+                  request.setRemoteAddr("192.0.2.89");
+                  return request;
+                })
+                .contentType("application/json")
+                .content(
+                    """
+                    {"username":"user_name","password":"long-enough-password"}
+                    """))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
   }
 
   /**

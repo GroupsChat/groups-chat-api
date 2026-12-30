@@ -9,20 +9,28 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /**
  * Provides persistence queries for instance-scoped user accounts.
  *
- * <p>Authentication uses the canonical username together with the instance identifier, while
+ * <p>Authentication uses the case-sensitive username together with the instance identifier, while
  * role-existence checks support enforcing instance-level account constraints without exposing data
  * across instances.
  */
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
   /**
-   * Finds a user by canonical username within one instance.
+   * Finds a user by username within one instance.
    *
    * @param instanceId instance that scopes the account lookup
-   * @param usernameCanonical lowercased canonical username
+   * @param username case-sensitive username as registered
    * @return matching account, or empty when the name is not registered in that instance
    */
-  Optional<UserEntity> findByInstanceIdAndUsernameCanonical(
-      UUID instanceId, String usernameCanonical);
+  Optional<UserEntity> findByInstanceIdAndUsername(UUID instanceId, String username);
+
+  /**
+   * Checks whether an instance already contains an account with the specified username.
+   *
+   * @param instanceId instance that scopes the uniqueness check
+   * @param username case-sensitive username as registered
+   * @return {@code true} when a matching account already exists
+   */
+  boolean existsByInstanceIdAndUsername(UUID instanceId, String username);
 
   /**
    * Checks whether an instance already contains an account with the specified role.
